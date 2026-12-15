@@ -21,6 +21,7 @@ import { _AnyEventConsumptionStrategy } from './any-event-consumption-strategy';
 import { _AnyEventConsumptionStrategyConfiguration } from './any-event-consumption-strategy-configuration';
 import { _AnyEventConsumptionStrategyUntil } from './any-event-consumption-strategy-until';
 import { _AnyEventUntilConsumed } from './any-event-until-consumed';
+import { _Args } from './args';
 import { _AsyncApiArguments } from './async-api-arguments';
 import { _AuthenticationPolicy } from './authentication-policy';
 import { _AuthenticationPolicyReference } from './authentication-policy-reference';
@@ -33,10 +34,15 @@ import { _BearerAuthenticationProperties } from './bearer-authentication-propert
 import { _CallA2A } from './call-a2a';
 import { _CallAsyncAPI } from './call-async-api';
 import { _CallFunction } from './call-function';
+import { _CallGenerativeApi } from './call-generative-api';
 import { _CallGRPC } from './call-grpc';
 import { _CallHTTP } from './call-http';
 import { _CallMCP } from './call-mcp';
+import { _CallObjectStorage } from './call-object-storage';
 import { _CallOpenAPI } from './call-open-api';
+import { _CallServerlessContainer } from './call-serverless-container';
+import { _CallServerlessFunction } from './call-serverless-function';
+import { _CallServerlessJob } from './call-serverless-job';
 import { _CallTask } from './call-task';
 import { _Catalog } from './catalog';
 import { _CatchErrors } from './catch-errors';
@@ -90,6 +96,7 @@ import { _ForkTaskConfiguration } from './fork-task-configuration';
 import { _ForTask } from './for-task';
 import { _ForTaskConfiguration } from './for-task-configuration';
 import { _FunctionArguments } from './function-arguments';
+import { _GenerativeApiArguments } from './generative-api-arguments';
 import { _GRPCArguments } from './grpc-arguments';
 import { _HTTPArguments } from './http-arguments';
 import { _HTTPBody } from './http-body';
@@ -105,6 +112,7 @@ import { _MCPArguments } from './mcp-arguments';
 import { _McpCallTransport } from './mcp-call-transport';
 import { _McpClient } from './mcp-client';
 import { _McpMethodParameters } from './mcp-method-parameters';
+import { _Metadata } from './metadata';
 import { _OAuth2AuthenticationData } from './oauth2-authentication-data';
 import { _OAuth2AuthenticationDataAudiences } from './oauth2-authentication-data-audiences';
 import { _OAuth2AuthenticationDataClient } from './oauth2-authentication-data-client';
@@ -116,6 +124,14 @@ import { _OAuth2ConnectAuthenticationProperties } from './oauth2-connect-authent
 import { _OAuth2Issuers } from './oauth2-issuers';
 import { _OAuth2TokenDefinition } from './oauth2-token-definition';
 import { _OAuth2TokenRequest } from './oauth2-token-request';
+import { _ObjectStorageArguments } from './object-storage-arguments';
+import { _ObjectStorageDeleteObjectArguments } from './object-storage-delete-object-arguments';
+import { _ObjectStorageGetObjectArguments } from './object-storage-get-object-arguments';
+import { _ObjectStorageListObjectV2Arguments } from './object-storage-list-object-v2-arguments';
+import { _ObjectStoragePutObjectArguments } from './object-storage-put-object-arguments';
+import { _ObjectStorageScalewayArguments } from './object-storage-scaleway-arguments';
+import { _ObjectStorageUpload } from './object-storage-upload';
+import { _ObjectStorageUploadMetadata } from './object-storage-upload-metadata';
 import { _OneEventConsumptionStrategy } from './one-event-consumption-strategy';
 import { _OpenAPIArguments } from './open-api-arguments';
 import { _OpenIdConnectAuthenticationPolicy } from './open-id-connect-authentication-policy';
@@ -134,22 +150,45 @@ import { _RetryPolicy } from './retry-policy';
 import { _RetryPolicyJitter } from './retry-policy-jitter';
 import { _RunContainer } from './run-container';
 import { _RunScript } from './run-script';
+import { _RunServerlessContainer } from './run-serverless-container';
 import { _RunShell } from './run-shell';
 import { _RunTask } from './run-task';
 import { _RunTaskConfiguration } from './run-task-configuration';
 import { _RuntimeExpression } from './runtime-expression';
 import { _RunWorkflow } from './run-workflow';
+import { _ScalewayRegistryImage } from './scaleway-registry-image';
 import { _Schedule } from './schedule';
 import { _Schema } from './schema';
 import { _SchemaExternal } from './schema-external';
 import { _SchemaInline } from './schema-inline';
 import { _Script } from './script';
 import { _SecretBasedAuthenticationPolicy } from './secret-based-authentication-policy';
+import { _ServerlessContainer } from './serverless-container';
+import { _ServerlessContainerArgs } from './serverless-container-args';
+import { _ServerlessContainerArguments } from './serverless-container-arguments';
+import { _ServerlessContainerCommand } from './serverless-container-command';
+import { _ServerlessContainerEnvironmentVariables } from './serverless-container-environment-variables';
+import { _ServerlessContainerHTTPBody } from './serverless-container-http-body';
+import { _ServerlessContainerHTTPHeaders } from './serverless-container-http-headers';
+import { _ServerlessContainerHTTPQuery } from './serverless-container-http-query';
+import { _ServerlessContainerIgnoreDeleteErrors } from './serverless-container-ignore-delete-errors';
+import { _ServerlessContainerIgnoreDeployErrors } from './serverless-container-ignore-deploy-errors';
+import { _ServerlessContainerIgnoreErrors } from './serverless-container-ignore-errors';
+import { _ServerlessContainerProbe } from './serverless-container-probe';
+import { _ServerlessContainerScalingOption } from './serverless-container-scaling-option';
+import { _ServerlessContainerSecretEnvironmentVariables } from './serverless-container-secret-environment-variables';
+import { _ServerlessContainerTags } from './serverless-container-tags';
+import { _ServerlessFunctionArguments } from './serverless-function-arguments';
+import { _ServerlessFunctionHTTPBody } from './serverless-function-http-body';
+import { _ServerlessFunctionHTTPHeaders } from './serverless-function-http-headers';
+import { _ServerlessFunctionHTTPQuery } from './serverless-function-http-query';
+import { _ServerlessJobArguments } from './serverless-job-arguments';
 import { _SetTask } from './set-task';
 import { _SetTaskConfiguration } from './set-task-configuration';
 import { _Shell } from './shell';
 import { _ShellArguments } from './shell-arguments';
 import { _ShellEnvironment } from './shell-environment';
+import { _StartupCommand } from './startup-command';
 import { _SubflowConfiguration } from './subflow-configuration';
 import { _SubflowInput } from './subflow-input';
 import { _SubscriptionIterator } from './subscription-iterator';
@@ -197,6 +236,7 @@ export const Classes = {
   AnyEventConsumptionStrategyConfiguration: _AnyEventConsumptionStrategyConfiguration,
   AnyEventConsumptionStrategyUntil: _AnyEventConsumptionStrategyUntil,
   AnyEventUntilConsumed: _AnyEventUntilConsumed,
+  Args: _Args,
   AsyncApiArguments: _AsyncApiArguments,
   AuthenticationPolicy: _AuthenticationPolicy,
   AuthenticationPolicyReference: _AuthenticationPolicyReference,
@@ -209,10 +249,15 @@ export const Classes = {
   CallA2A: _CallA2A,
   CallAsyncAPI: _CallAsyncAPI,
   CallFunction: _CallFunction,
+  CallGenerativeApi: _CallGenerativeApi,
   CallGRPC: _CallGRPC,
   CallHTTP: _CallHTTP,
   CallMCP: _CallMCP,
+  CallObjectStorage: _CallObjectStorage,
   CallOpenAPI: _CallOpenAPI,
+  CallServerlessContainer: _CallServerlessContainer,
+  CallServerlessFunction: _CallServerlessFunction,
+  CallServerlessJob: _CallServerlessJob,
   CallTask: _CallTask,
   Catalog: _Catalog,
   CatchErrors: _CatchErrors,
@@ -266,6 +311,7 @@ export const Classes = {
   ForTask: _ForTask,
   ForTaskConfiguration: _ForTaskConfiguration,
   FunctionArguments: _FunctionArguments,
+  GenerativeApiArguments: _GenerativeApiArguments,
   GRPCArguments: _GRPCArguments,
   HTTPArguments: _HTTPArguments,
   HTTPBody: _HTTPBody,
@@ -281,6 +327,7 @@ export const Classes = {
   McpCallTransport: _McpCallTransport,
   McpClient: _McpClient,
   McpMethodParameters: _McpMethodParameters,
+  Metadata: _Metadata,
   OAuth2AuthenticationData: _OAuth2AuthenticationData,
   OAuth2AuthenticationDataAudiences: _OAuth2AuthenticationDataAudiences,
   OAuth2AuthenticationDataClient: _OAuth2AuthenticationDataClient,
@@ -292,6 +339,14 @@ export const Classes = {
   OAuth2Issuers: _OAuth2Issuers,
   OAuth2TokenDefinition: _OAuth2TokenDefinition,
   OAuth2TokenRequest: _OAuth2TokenRequest,
+  ObjectStorageArguments: _ObjectStorageArguments,
+  ObjectStorageDeleteObjectArguments: _ObjectStorageDeleteObjectArguments,
+  ObjectStorageGetObjectArguments: _ObjectStorageGetObjectArguments,
+  ObjectStorageListObjectV2Arguments: _ObjectStorageListObjectV2Arguments,
+  ObjectStoragePutObjectArguments: _ObjectStoragePutObjectArguments,
+  ObjectStorageScalewayArguments: _ObjectStorageScalewayArguments,
+  ObjectStorageUpload: _ObjectStorageUpload,
+  ObjectStorageUploadMetadata: _ObjectStorageUploadMetadata,
   OneEventConsumptionStrategy: _OneEventConsumptionStrategy,
   OpenAPIArguments: _OpenAPIArguments,
   OpenIdConnectAuthenticationPolicy: _OpenIdConnectAuthenticationPolicy,
@@ -310,22 +365,45 @@ export const Classes = {
   RetryPolicyJitter: _RetryPolicyJitter,
   RunContainer: _RunContainer,
   RunScript: _RunScript,
+  RunServerlessContainer: _RunServerlessContainer,
   RunShell: _RunShell,
   RunTask: _RunTask,
   RunTaskConfiguration: _RunTaskConfiguration,
   RuntimeExpression: _RuntimeExpression,
   RunWorkflow: _RunWorkflow,
+  ScalewayRegistryImage: _ScalewayRegistryImage,
   Schedule: _Schedule,
   Schema: _Schema,
   SchemaExternal: _SchemaExternal,
   SchemaInline: _SchemaInline,
   Script: _Script,
   SecretBasedAuthenticationPolicy: _SecretBasedAuthenticationPolicy,
+  ServerlessContainer: _ServerlessContainer,
+  ServerlessContainerArgs: _ServerlessContainerArgs,
+  ServerlessContainerArguments: _ServerlessContainerArguments,
+  ServerlessContainerCommand: _ServerlessContainerCommand,
+  ServerlessContainerEnvironmentVariables: _ServerlessContainerEnvironmentVariables,
+  ServerlessContainerHTTPBody: _ServerlessContainerHTTPBody,
+  ServerlessContainerHTTPHeaders: _ServerlessContainerHTTPHeaders,
+  ServerlessContainerHTTPQuery: _ServerlessContainerHTTPQuery,
+  ServerlessContainerIgnoreDeleteErrors: _ServerlessContainerIgnoreDeleteErrors,
+  ServerlessContainerIgnoreDeployErrors: _ServerlessContainerIgnoreDeployErrors,
+  ServerlessContainerIgnoreErrors: _ServerlessContainerIgnoreErrors,
+  ServerlessContainerProbe: _ServerlessContainerProbe,
+  ServerlessContainerScalingOption: _ServerlessContainerScalingOption,
+  ServerlessContainerSecretEnvironmentVariables: _ServerlessContainerSecretEnvironmentVariables,
+  ServerlessContainerTags: _ServerlessContainerTags,
+  ServerlessFunctionArguments: _ServerlessFunctionArguments,
+  ServerlessFunctionHTTPBody: _ServerlessFunctionHTTPBody,
+  ServerlessFunctionHTTPHeaders: _ServerlessFunctionHTTPHeaders,
+  ServerlessFunctionHTTPQuery: _ServerlessFunctionHTTPQuery,
+  ServerlessJobArguments: _ServerlessJobArguments,
   SetTask: _SetTask,
   SetTaskConfiguration: _SetTaskConfiguration,
   Shell: _Shell,
   ShellArguments: _ShellArguments,
   ShellEnvironment: _ShellEnvironment,
+  StartupCommand: _StartupCommand,
   SubflowConfiguration: _SubflowConfiguration,
   SubflowInput: _SubflowInput,
   SubscriptionIterator: _SubscriptionIterator,

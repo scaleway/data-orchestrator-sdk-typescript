@@ -26,6 +26,7 @@ import { _Export } from './export';
 import { _TaskTimeout } from './task-timeout';
 import { _TaskMetadata } from './task-metadata';
 import { _HTTPArguments } from './http-arguments';
+import { _ObjectStorageUpload } from './object-storage-upload';
 import { _TaskBase } from './task-base';
 import { Specification } from '../definitions';
 import { getLifecycleHooks } from '../../lifecycle-hooks';
@@ -66,6 +67,8 @@ export class CallHTTP extends _TaskBase {
       if (typeof model.timeout === 'object') self.timeout = new _TaskTimeout(model.timeout);
       if (typeof model.metadata === 'object') self.metadata = new _TaskMetadata(model.metadata);
       if (typeof model.with === 'object') self.with = new _HTTPArguments(model.with);
+      if (typeof model.toObjectStorage === 'object')
+        self.toObjectStorage = new _ObjectStorageUpload(model.toObjectStorage);
     }
     getLifecycleHooks('CallHTTP')?.constructor?.(this);
   }

@@ -483,11 +483,13 @@ npm run serve
 
 This serves the browser examples in [`examples/browser`](./examples/browser), including both native ESM samples and UMD-global samples in [`examples/browser/umd`](./examples/browser/umd).
 
-Generated files live under `src/lib/generated/` and should be refreshed with:
+Generated files live under `src/lib/generated/` and are derived from the schema vendored in [`schema/workflow.yaml`](./schema/workflow.yaml). Refresh them with:
 
 ```sh
 npm run codegen
 ```
+
+To regenerate from the upstream specification instead, pass its URL: `npm run tools:1_download-schemas -- --url https://open-workflow-specification.org/schemas/1.0.3/`.
 
 If you're interested in contributing, the [contributing guide](/CONTRIBUTING.md) and [tooling architecture](/tools/README.md) are the best places to start.
 

@@ -20,6 +20,7 @@
  *
  *****************************************************************************************/
 
+import { _ServerlessContainer } from './serverless-container';
 import { _Container } from './container';
 import { _Script } from './script';
 import { _Shell } from './shell';
@@ -57,6 +58,10 @@ export class RunTaskConfiguration extends ObjectHydrator<Specification.RunTaskCo
     super(model);
     const self = this as unknown as Specification.RunTaskConfiguration & object;
     if (isObject(model)) {
+      if (typeof (model as Specification.RunServerlessContainer).serverless_container === 'object')
+        (self as Specification.RunServerlessContainer).serverless_container = new _ServerlessContainer(
+          (model as Specification.RunServerlessContainer).serverless_container as Specification.ServerlessContainer,
+        );
       if (typeof (model as Specification.RunContainer).container === 'object')
         (self as Specification.RunContainer).container = new _Container(
           (model as Specification.RunContainer).container as Specification.Container,

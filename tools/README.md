@@ -1,8 +1,21 @@
 # Tooling Architecture
 
+## Schema source
+
+The code generation runs against the schema vendored in [`schema/workflow.yaml`](../schema/workflow.yaml). This is the schema the SDK embeds and the one all generated definitions, classes, builders and validation pointers are derived from. To refresh the generated code after updating the vendored schema, run:
+
+```sh
+npm run codegen
+```
+
+The downloader supports the following overrides:
+
+- `npm run tools:1_download-schemas -- --schema ./path/to/workflow.yaml` to use another local schema file.
+- `npm run tools:1_download-schemas -- --url https://open-workflow-specification.org/schemas/1.0.3/` to download the upstream schema instead of using the vendored one.
+
 ## 1. Downloader
 
-A simple script that downloads the JSON Schema(s) from `https://open-workflow-specification.org/`. Currently, there is only one schema, but the script supports downloading referenced schemas as well for legacy reasons. As it might be useful in the future and doesn't add much complexity, it has been retained.
+A script that materializes the JSON Schema from the YAML schema. When no local schema is provided, it downloads the JSON Schema(s) from `https://open-workflow-specification.org/`. Currently, there is only one schema, but the script supports downloading referenced schemas as well for legacy reasons. As it might be useful in the future and doesn't add much complexity, it has been retained.
 
 > [!TIP]
 > The schema(s) are saved in `src/lib/generated/schema/`, the main one being `workflow.json`.\*

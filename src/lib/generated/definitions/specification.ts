@@ -34,7 +34,7 @@ export type Endpoint = RuntimeExpression | UriTemplate | EndpointConfiguration;
 export type RuntimeExpression = string;
 export type UriTemplate = string;
 /**
- * The endpoint's URI.
+ * The endpoint URI.
  */
 export type EndpointUri = UriTemplate | RuntimeExpression;
 /**
@@ -136,7 +136,19 @@ export type Task =
 /**
  * Defines the call to perform.
  */
-export type CallTask = CallAsyncAPI | CallGRPC | CallHTTP | CallOpenAPI | CallA2A | CallMCP | CallFunction;
+export type CallTask =
+  | CallAsyncAPI
+  | CallGRPC
+  | CallHTTP
+  | CallOpenAPI
+  | CallA2A
+  | CallMCP
+  | CallFunction
+  | CallServerlessJob
+  | CallServerlessFunction
+  | CallServerlessContainer
+  | CallObjectStorage
+  | CallGenerativeApi;
 /**
  * Defines the AsyncAPI call to perform.
  */
@@ -191,6 +203,7 @@ export type CallGRPC = TaskBase & {
 export type CallHTTP = TaskBase & {
   call?: 'http';
   with?: HTTPArguments;
+  toObjectStorage?: ObjectStorageUpload;
   [k: string]: unknown;
 };
 /**
@@ -267,6 +280,115 @@ export type CallFunction = TaskBase & {
   [k: string]: unknown;
 };
 /**
+ * Defines the Serverless Job call to perform.
+ */
+export type CallServerlessJob = TaskBase & {
+  call?: 'serverless_job';
+  with?: ServerlessJobArguments;
+  [k: string]: unknown;
+};
+/**
+ * The command to execute on the Scaleway Serverless Job. Optional.
+ */
+export type StartupCommand = string[];
+/**
+ * Arguments to pass to the command. Optional.
+ */
+export type Args = string[];
+/**
+ * Defines the Serverless Function call to perform.
+ */
+export type CallServerlessFunction = TaskBase & {
+  call?: 'serverless_function';
+  with?: ServerlessFunctionArguments;
+  toObjectStorage?: ObjectStorageUpload;
+  [k: string]: unknown;
+};
+/**
+ * A name/value mapping of the headers, if any, of the HTTP request to perform.
+ */
+export type ServerlessFunctionHTTPHeaders =
+  | {
+      [k: string]: string;
+    }
+  | RuntimeExpression;
+/**
+ * A name/value mapping of the query parameters, if any, of the HTTP request to perform.
+ */
+export type ServerlessFunctionHTTPQuery =
+  | {
+      [k: string]: string;
+    }
+  | RuntimeExpression;
+/**
+ * Defines the Serverless Container call to perform.
+ */
+export type CallServerlessContainer = TaskBase & {
+  call?: 'serverless_container';
+  with?: ServerlessContainerArguments;
+  toObjectStorage?: ObjectStorageUpload;
+  [k: string]: unknown;
+};
+/**
+ * A name/value mapping of the headers, if any, of the HTTP request to perform.
+ */
+export type ServerlessContainerHTTPHeaders =
+  | {
+      [k: string]: string;
+    }
+  | RuntimeExpression;
+/**
+ * A name/value mapping of the query parameters, if any, of the HTTP request to perform.
+ */
+export type ServerlessContainerHTTPQuery =
+  | {
+      [k: string]: string;
+    }
+  | RuntimeExpression;
+/**
+ * Defines the Object Storage call to perform.
+ */
+export type CallObjectStorage = TaskBase & {
+  call?: 'object_storage';
+  with?: ObjectStorageArguments;
+  [k: string]: unknown;
+};
+/**
+ * The Object Storage call arguments.
+ */
+export type ObjectStorageArguments =
+  | {
+      getObject: ObjectStorageGetObjectArguments;
+      [k: string]: unknown;
+    }
+  | {
+      putObject: ObjectStoragePutObjectArguments;
+      [k: string]: unknown;
+    }
+  | {
+      listObjectV2: ObjectStorageListObjectV2Arguments;
+      [k: string]: unknown;
+    }
+  | {
+      deleteObject: ObjectStorageDeleteObjectArguments;
+      [k: string]: unknown;
+    };
+/**
+ * Defines the Generative API call to perform.
+ */
+export type CallGenerativeApi = TaskBase & {
+  call?: 'generative_api';
+  with?: GenerativeApiArguments;
+  toObjectStorage?: ObjectStorageUpload;
+  [k: string]: unknown;
+};
+/**
+ * The Generative API call arguments.
+ */
+export type GenerativeApiArguments = {
+  [k: string]: unknown;
+};
+/**
  * Allows to execute a list of tasks in sequence.
  */
 export type DoTask = TaskBase & {
@@ -274,7 +396,7 @@ export type DoTask = TaskBase & {
   [k: string]: unknown;
 };
 /**
- * Allows workflows to execute multiple tasks concurrently and optionally race them against each other, with a single possible winner, which sets the task's output.
+ * Allows workflows to execute multiple tasks concurrently and optionally race them against each other, with a single possible winner, which sets the output of the task.
  */
 export type ForkTask = TaskBase & {
   fork?: ForkTaskConfiguration;
@@ -300,7 +422,7 @@ export type EventTime = RuntimeExpression;
  */
 export type EventDataschema = UriTemplate | RuntimeExpression;
 /**
- * The event's payload data
+ * The event payload data
  */
 export type EventData =
   | RuntimeExpression
@@ -366,7 +488,7 @@ export type RaiseTask = TaskBase & {
 };
 export type RaiseTaskError = Error | string;
 /**
- * Provides the capability to execute external containers, shell commands, scripts, or workflows.
+ * Provides the capability to execute external containers, shell commands, scripts, workflows or serverless-containers.
  */
 export type RunTask = TaskBase & {
   run?: RunTaskConfiguration;
@@ -375,7 +497,19 @@ export type RunTask = TaskBase & {
 /**
  * The configuration of the process to execute.
  */
-export type RunTaskConfiguration = RunContainer | RunScript | RunShell | RunWorkflow;
+export type RunTaskConfiguration = RunServerlessContainer | RunContainer | RunScript | RunShell | RunWorkflow;
+/**
+ * The tags of the serverless container. Optional.
+ */
+export type ServerlessContainerTags = string[];
+/**
+ * The command to execute on the serverless container. Optional.
+ */
+export type ServerlessContainerCommand = string[];
+/**
+ * The arguments to pass to the serverless container. Optional.
+ */
+export type ServerlessContainerArgs = string[];
 /**
  * A list of the arguments, if any, passed as argv to the command or default container CMD
  */
@@ -385,7 +519,7 @@ export type ContainerArguments = string[];
  */
 export type Script = InlineScript | ExternalScript;
 /**
- * A list of the arguments, if any, of the shell command to run.
+ * A list of the arguments, if any, to the shell command as argv
  */
 export type ShellArguments = string[];
 /**
@@ -441,11 +575,11 @@ export type WaitTask = TaskBase & {
  */
 export type TaskList = TaskItem[];
 /**
- * The workflow's extensions.
+ * The extensions of the workflow.
  */
 export type UseExtensions = ExtensionItem[];
 /**
- * The workflow's reusable secrets.
+ * The reusable secrets of the workflow.
  */
 export type UseSecrets = string[];
 export type WorkflowTimeout = Timeout | string;
@@ -473,30 +607,30 @@ export interface Document {
    */
   dsl: string;
   /**
-   * The workflow's namespace.
+   * The namespace of the workflow.
    */
   namespace: string;
   /**
-   * The workflow's name.
+   * The name of the workflow.
    */
   name: string;
   /**
-   * The workflow's semantic version.
+   * The semantic version of the workflow.
    */
   version: string;
   /**
-   * The workflow's title.
+   * The title of the workflow.
    */
   title?: string;
   /**
-   * The workflow's Markdown summary.
+   * The Markdown summary of the workflow.
    */
   summary?: string;
   tags?: WorkflowTags;
   metadata?: WorkflowMetadata;
 }
 /**
- * A key/value mapping of the workflow's tags, if any.
+ * A key/value mapping of the workflow tags, if any.
  */
 export interface WorkflowTags {
   [k: string]: unknown;
@@ -516,7 +650,7 @@ export interface Input {
 }
 export interface SchemaInline {
   /**
-   * The schema's inline definition.
+   * The inline definition of the schema.
    */
   document: {
     [k: string]: unknown;
@@ -754,7 +888,7 @@ export interface OpenIdConnectAuthenticationProperties {
   actor?: OAuth2TokenDefinition;
 }
 /**
- * Defines the workflow's reusable components.
+ * Defines the reusable components of the workflow.
  */
 export interface Use {
   authentications?: UseAuthentications;
@@ -767,13 +901,13 @@ export interface Use {
   catalogs?: UseCatalogs;
 }
 /**
- * The workflow's reusable authentication policies.
+ * The reusable authentication policies of the workflow.
  */
 export interface UseAuthentications {
   [k: string]: AuthenticationPolicy;
 }
 /**
- * The workflow's reusable errors.
+ * The reusable errors of the workflow.
  */
 export interface UseErrors {
   [k: string]: Error;
@@ -949,6 +1083,44 @@ export interface HTTPBody {
   [k: string]: unknown;
 }
 /**
+ * Configures a toObjectStorage upload that persists a large task output to Scaleway Object Storage. The response body is streamed directly to Object Storage via multipart upload and a small reference map is returned instead of the inline content, so it never hits the workflow payload size limit (900 KB). The maximum upload size is 5 GB per file.
+ */
+export interface ObjectStorageUpload {
+  scaleway: ObjectStorageScalewayArguments;
+  /**
+   * The name of the Scaleway Object Storage bucket to write to.
+   */
+  bucket: string;
+  /**
+   * The key (path) of the object to write.
+   */
+  key: string;
+  metadata?: ObjectStorageUploadMetadata;
+  /**
+   * The content type, if any, of the uploaded object.
+   */
+  contentType?: string;
+  /**
+   * A simplified JSONPath selector, if any, to extract and upload only a sub-path of the JSON response. Supported syntax: 'text', 'a.b.c', 'arr[0]', '[0].field', 'choices[0].message.content'. Not supported: wildcards, filters, recursive descent.
+   */
+  jsonPath?: string;
+}
+/**
+ * The Scaleway Object Storage provider configuration.
+ */
+export interface ObjectStorageScalewayArguments {
+  /**
+   * The region of the Scaleway Object Storage resource.
+   */
+  region: string;
+}
+/**
+ * A key/value mapping of the metadata, if any, to attach to the uploaded object.
+ */
+export interface ObjectStorageUploadMetadata {
+  [k: string]: string;
+}
+/**
  * The OpenAPI call arguments.
  */
 export interface OpenAPIArguments {
@@ -1043,17 +1215,204 @@ export interface FunctionArguments {
   [k: string]: unknown;
 }
 /**
+ * The ServerlessJob call arguments.
+ */
+export interface ServerlessJobArguments {
+  /**
+   * The id of the serverless job to call.
+   */
+  id: string;
+  /**
+   * The region of the serverless job to call.
+   */
+  region: string;
+  startupCommand?: StartupCommand;
+  args?: Args;
+  [k: string]: unknown;
+}
+/**
+ * The ServerlessFunction call arguments.
+ */
+export interface ServerlessFunctionArguments {
+  /**
+   * The id of the serverless function to call.
+   */
+  id: string;
+  /**
+   * The region of the serverless function to call.
+   */
+  region: string;
+  /**
+   * The HTTP method of the HTTP request to perform.
+   */
+  method: string;
+  headers?: ServerlessFunctionHTTPHeaders;
+  body?: ServerlessFunctionHTTPBody;
+  query?: ServerlessFunctionHTTPQuery;
+  /**
+   * The http call output format. Defaults to 'content'.
+   */
+  output?: 'raw' | 'content' | 'response';
+  /**
+   * Specifies whether redirection status codes (`300–399`) should be treated as errors.
+   */
+  redirect?: boolean;
+}
+/**
+ * The body, if any, of the HTTP request to perform.
+ */
+export interface ServerlessFunctionHTTPBody {
+  [k: string]: unknown;
+}
+/**
+ * The ServerlessContainer call arguments.
+ */
+export interface ServerlessContainerArguments {
+  /**
+   * The id of the serverless container to call.
+   */
+  containerId?: string;
+  /**
+   * The name of the serverless container to call.
+   */
+  name?: string;
+  /**
+   * The namespace id of the serverless container to call.
+   */
+  namespaceId?: string;
+  /**
+   * The namespace name of the serverless container to call.
+   */
+  namespaceName?: string;
+  /**
+   * The region of the serverless container to call.
+   */
+  region: string;
+  /**
+   * The HTTP method of the HTTP request to perform.
+   */
+  method: string;
+  headers?: ServerlessContainerHTTPHeaders;
+  body?: ServerlessContainerHTTPBody;
+  query?: ServerlessContainerHTTPQuery;
+  /**
+   * The http call output format. Defaults to 'content'.
+   */
+  output?: 'raw' | 'content' | 'response';
+  /**
+   * Specifies whether redirection status codes (`300–399`) should be treated as errors.
+   */
+  redirect?: boolean;
+}
+/**
+ * The body, if any, of the HTTP request to perform.
+ */
+export interface ServerlessContainerHTTPBody {
+  [k: string]: unknown;
+}
+/**
+ * The Object Storage getObject call arguments.
+ */
+export interface ObjectStorageGetObjectArguments {
+  /**
+   * The name of the Scaleway Object Storage bucket to read from.
+   */
+  bucket: string;
+  /**
+   * The key (path) of the object to read.
+   */
+  key: string;
+  /**
+   * The output format. Defaults to 'content'.
+   */
+  output?: 'raw' | 'content' | 'response';
+  [k: string]: unknown;
+}
+/**
+ * The Object Storage putObject call arguments.
+ */
+export interface ObjectStoragePutObjectArguments {
+  /**
+   * The name of the Scaleway Object Storage bucket to write to.
+   */
+  bucket: string;
+  /**
+   * The key (path) of the object to write.
+   */
+  key: string;
+  /**
+   * The input runtime expression to use for creating the input of the Object Storage resource to call.
+   */
+  input?: string;
+  metadata?: Metadata;
+  /**
+   * The content type of the Object Storage resource to set.
+   */
+  contentType?: string;
+  [k: string]: unknown;
+}
+/**
+ * A name/value mapping of the metadata, if any, to set on the Object Storage resource.
+ */
+export interface Metadata {
+  [k: string]: unknown;
+}
+/**
+ * The Object Storage listObjectV2 call arguments.
+ */
+export interface ObjectStorageListObjectV2Arguments {
+  /**
+   * The name of the Scaleway Object Storage bucket to list objects from.
+   */
+  bucket: string;
+  /**
+   * Limits the response to keys that begin with the specified prefix.
+   */
+  prefix?: string;
+  /**
+   * A character used to group keys, such as '/'.
+   */
+  delimiter?: string;
+  /**
+   * The maximum number of keys returned in the response. Defaults to 1000.
+   */
+  maxKeys?: number;
+  /**
+   * Specifies whether to return the owner of each object in the response.
+   */
+  fetchOwner?: boolean;
+  [k: string]: unknown;
+}
+/**
+ * The Object Storage deleteObject call arguments.
+ */
+export interface ObjectStorageDeleteObjectArguments {
+  /**
+   * The name of the Scaleway Object Storage bucket to delete from.
+   */
+  bucket: string;
+  /**
+   * The key (path) of the object to delete.
+   */
+  key: string;
+  /**
+   * Deletes the object only if its ETag matches the specified value. Set to '*' to match any ETag.
+   */
+  ifMatch?: string;
+  [k: string]: unknown;
+}
+/**
  * The configuration of the branches to perform concurrently.
  */
 export interface ForkTaskConfiguration {
   branches: TaskList;
   /**
-   * Indicates whether or not the concurrent tasks are racing against each other, with a single possible winner, which sets the composite task's output.
+   * Indicates whether or not the concurrent tasks are racing against each other, with a single possible winner, which sets the composite output of the task.
    */
   compete?: boolean;
 }
 /**
- * The configuration of an event's emission.
+ * The configuration of an event emission.
  */
 export interface EmitTaskConfiguration {
   event: EmitEventDefinition;
@@ -1070,7 +1429,7 @@ export interface EmitEventDefinition {
  */
 export interface EmitEventWith {
   /**
-   * The event's unique identifier.
+   * The unique identifier of the event.
    */
   id?: string;
   source?: EventSource;
@@ -1131,7 +1490,7 @@ export interface EventFilter {
  */
 export interface WithEvent {
   /**
-   * The event's unique identifier.
+   * The unique identifier of the event.
    */
   id?: string;
   source?: EventSource;
@@ -1162,7 +1521,7 @@ export interface EventFilterCorrelate {
      */
     from: string;
     /**
-     * A constant or a runtime expression, if any, used to determine whether or not the extracted correlation value matches expectations. If not set, the first extracted value will be used as the correlation's expectation.
+     * A constant or a runtime expression, if any, used to determine whether or not the extracted correlation value matches expectations. If not set, the first extracted value will be used as the correlation expectation.
      */
     expect?: string;
     [k: string]: unknown;
@@ -1200,6 +1559,207 @@ export interface RaiseTaskConfiguration {
   error: RaiseTaskError;
 }
 /**
+ * Enables the execution of a Scaleway ServerlessContainer.
+ */
+export interface RunServerlessContainer {
+  serverless_container: ServerlessContainer;
+  [k: string]: unknown;
+}
+/**
+ * The configuration of the serverless-container to run.
+ */
+export interface ServerlessContainer {
+  /**
+   * The action to perform on the serverless container. Must be one of: `deploy`, `delete`, or `get`.
+   */
+  action: 'deploy' | 'delete' | 'get';
+  ignoreErrors?: ServerlessContainerIgnoreErrors;
+  /**
+   * The ID of the serverless container. Required when action is `delete` or `get` and `name` is not provided. Must not be set when action is `deploy`.
+   */
+  containerId?: string;
+  /**
+   * The name of the serverless container. Required when action is `deploy`. For `delete` or `get` actions, either `name` or `containerId` must be provided (mutually exclusive).
+   */
+  name?: string;
+  /**
+   * The namespace ID of the serverless container. Either `namespaceId` or `namespaceName` must be provided (mutually exclusive).
+   */
+  namespaceId?: string;
+  /**
+   * The namespace name of the serverless container. Either `namespaceId` or `namespaceName` must be provided (mutually exclusive).
+   */
+  namespaceName?: string;
+  /**
+   * The region of the serverless container. Required for all actions.
+   */
+  region: string;
+  /**
+   * The description of the serverless container. Optional.
+   */
+  description?: string;
+  /**
+   * The image URL of the serverless container. Required when action is `deploy` and `scalewayRegistryImage` is not provided. Mutually exclusive with `scalewayRegistryImage`.
+   */
+  imageUrl?: string;
+  scalewayRegistryImage?: ScalewayRegistryImage;
+  /**
+   * The port of the serverless container. Required when action is `deploy`.
+   */
+  port?: number;
+  /**
+   * The minimum scale of the serverless container. Required when action is `deploy`.
+   */
+  minScale?: number;
+  /**
+   * The maximum scale of the serverless container. Required when action is `deploy`.
+   */
+  maxScale?: number;
+  /**
+   * The memory limit in bytes of the serverless container. Optional.
+   */
+  memoryLimitBytes?: number;
+  /**
+   * The mVCPU limit of the serverless container. Optional.
+   */
+  mvcpuLimit?: number;
+  /**
+   * The timeout of the serverless container in seconds. Optional.
+   */
+  timeout?: number;
+  /**
+   * The privacy of the serverless container. Required when action is `deploy`. Must be one of: `public` or `private`.
+   */
+  privacy?: 'public' | 'private';
+  /**
+   * The protocol of the serverless container. Required when action is `deploy`. Must be one of: `http1` or `h2c`.
+   */
+  protocol?: 'http1' | 'h2c';
+  /**
+   * Whether to use HTTPS connections only. Optional.
+   */
+  httpsConnectionsOnly?: boolean;
+  /**
+   * The sandbox version of the serverless container. Required when action is `deploy`. Must be one of: `v1` or `v2`.
+   */
+  sandbox?: 'v1' | 'v2';
+  /**
+   * The local storage limit in bytes of the serverless container. Optional.
+   */
+  localStorageLimitBytes?: number;
+  tags?: ServerlessContainerTags;
+  /**
+   * The private network ID of the serverless container. Optional.
+   */
+  privateNetworkId?: string;
+  command?: ServerlessContainerCommand;
+  args?: ServerlessContainerArgs;
+  environmentVariables?: ServerlessContainerEnvironmentVariables;
+  secretEnvironmentVariables?: ServerlessContainerSecretEnvironmentVariables;
+  scalingOption?: ServerlessContainerScalingOption;
+  livenessProbe?: ServerlessContainerProbe;
+  startupProbe?: ServerlessContainerProbe;
+}
+/**
+ * Configuration for ignoring specific errors. Use `onDeploy` only when action is `deploy`, and `onDelete` only when action is `delete`.
+ */
+export interface ServerlessContainerIgnoreErrors {
+  onDeploy?: ServerlessContainerIgnoreDeployErrors;
+  onDelete?: ServerlessContainerIgnoreDeleteErrors;
+  [k: string]: unknown;
+}
+/**
+ * Configuration for ignoring deploy errors. Only valid when action is `deploy`.
+ */
+export interface ServerlessContainerIgnoreDeployErrors {
+  /**
+   * Whether to ignore already exists errors.
+   */
+  alreadyExists?: boolean;
+  [k: string]: unknown;
+}
+/**
+ * Configuration for ignoring delete errors. Only valid when action is `delete`.
+ */
+export interface ServerlessContainerIgnoreDeleteErrors {
+  /**
+   * Whether to ignore not exists errors.
+   */
+  notExists?: boolean;
+  [k: string]: unknown;
+}
+/**
+ * The Scaleway registry image configuration. Required when action is `deploy` and `imageUrl` is not provided. Mutually exclusive with `imageUrl`.
+ */
+export interface ScalewayRegistryImage {
+  /**
+   * The registry namespace.
+   */
+  registryNamespace: string;
+  /**
+   * The registry region.
+   */
+  registryRegion: string;
+  /**
+   * The image name.
+   */
+  image: string;
+  /**
+   * The image tag.
+   */
+  tag?: string;
+}
+/**
+ * The environment variables of the serverless container. Optional.
+ */
+export interface ServerlessContainerEnvironmentVariables {
+  [k: string]: string;
+}
+/**
+ * The secret environment variables of the serverless container. Optional.
+ */
+export interface ServerlessContainerSecretEnvironmentVariables {
+  [k: string]: string;
+}
+/**
+ * The scaling option of the serverless container. Optional.
+ */
+export interface ServerlessContainerScalingOption {
+  /**
+   * The scaling rule. Must be one of: `ConcurrentRequestsThreshold`, `CpuUsageThreshold`, or `MemoryUsageThreshold`.
+   */
+  scalingRule: 'ConcurrentRequestsThreshold' | 'CpuUsageThreshold' | 'MemoryUsageThreshold';
+  /**
+   * The scaling value. Required.
+   */
+  scalingValue: number;
+}
+/**
+ * The configuration of a serverless container probe (liveness or startup).
+ */
+export interface ServerlessContainerProbe {
+  /**
+   * The number of consecutive failures before the probe is considered failed.
+   */
+  failureThreshold: number;
+  /**
+   * The duration between probe attempts.
+   */
+  interval: string;
+  /**
+   * The timeout duration for probe attempts.
+   */
+  timeout: string;
+  /**
+   * The type of health check probe to use.
+   */
+  healthCheckProbe: 'http' | 'tcp';
+  /**
+   * The HTTP path for HTTP health check probes.
+   */
+  pathProbeHttp?: string;
+}
+/**
  * Enables the execution of external processes encapsulated within a containerized environment.
  */
 export interface RunContainer {
@@ -1232,18 +1792,18 @@ export interface Container {
   arguments?: ContainerArguments;
   lifetime?: ContainerLifetime;
   /**
-   * Policy that controls how the container's image should be pulled from the registry. Defaults to `ifNotPresent`
+   * Policy that controls how the image of the container should be pulled from the registry. Defaults to `ifNotPresent`
    */
   pullPolicy?: 'ifNotPresent' | 'always' | 'never';
 }
 /**
- * The container's port mappings, if any.
+ * The container port mappings, if any.
  */
 export interface ContainerPorts {
   [k: string]: unknown;
 }
 /**
- * The container's volume mappings, if any.
+ * The container volume mappings, if any.
  */
 export interface ContainerVolumes {
   [k: string]: unknown;
@@ -1255,7 +1815,7 @@ export interface ContainerEnvironment {
   [k: string]: unknown;
 }
 /**
- * The configuration of a container's lifetime
+ * The configuration of a container lifetime
  */
 export interface ContainerLifetime {
   /**
@@ -1272,14 +1832,14 @@ export interface RunScript {
   [k: string]: unknown;
 }
 /**
- * The script's code.
+ * The script code.
  */
 export interface InlineScript {
   code: string;
   [k: string]: unknown;
 }
 /**
- * The script's resource.
+ * The resource of the script.
  */
 export interface ExternalScript {
   source: ExternalResource;
@@ -1305,10 +1865,6 @@ export interface Shell {
    */
   stdin?: string;
   arguments?: ShellArguments;
-  /**
-   * The working directory, if any, in which to run the shell command.
-   */
-  directory?: string;
   environment?: ShellEnvironment;
 }
 /**
@@ -1343,7 +1899,7 @@ export interface SubflowConfiguration {
   input?: SubflowInput;
 }
 /**
- * The data, if any, to pass as input to the workflow to execute. The value should be validated against the target workflow's input schema, if specified.
+ * The data, if any, to pass as input to the workflow to execute. The value should be validated against the target input schema of the workflow, if specified.
  */
 export interface SubflowInput {
   [k: string]: unknown;
@@ -1469,7 +2025,7 @@ export interface RetryLimit {
 }
 export interface RetryLimitAttempt {
   /**
-   * The maximum amount of retry attempts, if any.
+   * The number of retries after the initial attempt, if any. A value of 0 runs the tried tasks once.
    */
   count?: number;
   duration?: Duration;
@@ -1482,25 +2038,25 @@ export interface RetryPolicyJitter {
   to: Duration;
 }
 /**
- * The workflow's reusable functions.
+ * The reusable functions of the workflow.
  */
 export interface UseFunctions {
   [k: string]: Task;
 }
 /**
- * The workflow's reusable retry policies.
+ * The reusable retry policies of the workflow.
  */
 export interface UseRetries {
   [k: string]: RetryPolicy;
 }
 /**
- * The workflow's reusable timeouts.
+ * The reusable timeouts of the workflow.
  */
 export interface UseTimeouts {
   [k: string]: Timeout;
 }
 /**
- * The workflow's reusable catalogs.
+ * The reusable catalogs of the workflow.
  */
 export interface UseCatalogs {
   [k: string]: Catalog;
@@ -1523,12 +2079,12 @@ export interface Schedule {
   after?: Duration;
   on?: EventConsumptionStrategy;
   /**
-   * Specifies how consumed events are read when the workflow is triggered by events. Supported values are 'data' (reads the event's data), 'envelope' (reads the event's envelope, including context attributes), and 'raw' (reads the event's raw data). Defaults to 'data'.
+   * Specifies how consumed events are read when the workflow is triggered by events. Supported values are 'data' (reads the event data), 'envelope' (reads the event envelope, including context attributes), and 'raw' (reads the event raw data). Defaults to 'data'.
    */
   read?: 'data' | 'envelope' | 'raw';
 }
 /**
- * Configures the workflow's runtime expression evaluation.
+ * Configures the runtime expression evaluation of the workflow.
  */
 export interface Evaluate {
   /**

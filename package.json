@@ -1,7 +1,7 @@
 {
   "name": "@openworkflowspec/sdk",
   "version": "1.1.0-alpha2",
-  "schemaVersion": "1.1.0",
+  "schemaVersion": "1.0.3",
   "supportedDslVersions": ">=1.0.0-0 <=1.1.0",
   "description": "Typescript SDK for Open Workflow Specification",
   "type": "commonjs",
