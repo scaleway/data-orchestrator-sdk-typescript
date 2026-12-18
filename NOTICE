@@ -1,0 +1,12 @@
+Scaleway Data Orchestrator TypeScript SDK
+Copyright 2026 Scaleway
+
+This product is a fork of the Open Workflow Specification TypeScript SDK
+(https://github.com/open-workflow-specification/sdk-typescript),
+Copyright 2021-Present The Open Workflow Specification Authors,
+licensed under the Apache License, Version 2.0.
+
+The vendored workflow schema is derived from the Scaleway fork of the
+Open Workflow Specification, which extends the upstream specification
+with Scaleway-specific tasks (serverless jobs, functions and containers,
+Object Storage, generative APIs, ...).

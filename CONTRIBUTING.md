@@ -5,8 +5,8 @@ The SDK is developed and validated on Node.js `22+`, and the local workflow is i
 ### Local setup
 
 ```sh
-git clone https://github.com/open-workflow-specification/sdk-typescript.git
-cd sdk-typescript
+git clone https://github.com/scaleway/data-orchestrator-sdk-typescript.git
+cd data-orchestrator-sdk-typescript
 npm install
 ```
 
@@ -42,6 +42,10 @@ npm run codegen:check
 
 The tooling architecture and generator rationale are documented in [tools/README.md](./tools/README.md).
 
+### Releases
+
+The package is not published to the public npm registry. Releases are created by the `GitHub release` workflow when a `v<package.json.version>` tag is pushed; it attaches the npm tarball and `SHA256SUMS` to the GitHub release. See [RELEASING.md](./RELEASING.md).
+
 ### Browser examples
 
 The package ships browser examples for both the native ESM build and the standalone UMD bundle. To build the package and open the browser examples locally:
@@ -54,4 +58,4 @@ npm run serve
 
 If you prefer a hosted environment, Gitpod support is still available:
 
-[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/open-workflow-specification/sdk-typescript)
+[![Open in Gitpod](https://gitpod.io/button/open-in-gitpod.svg)](https://gitpod.io/#https://github.com/scaleway/data-orchestrator-sdk-typescript)

@@ -1,4 +1,4 @@
-import { Classes, Specification, validate } from /*'@openworkflowspec/sdk';*/ '../../dist';
+import { Classes, Specification, validate } from /*'@scaleway/data-orchestrator-sdk-typescript';*/ '../../dist';
 
 const workflowDefinition = {
   document: {

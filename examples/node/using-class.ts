@@ -13,7 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import { Classes } from /*'@openworkflowspec/sdk';*/ '../../dist';
+import { Classes } from /*'@scaleway/data-orchestrator-sdk-typescript';*/ '../../dist';
 const { Workflow } = Classes;
 
 const workflow = new Workflow({

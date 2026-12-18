@@ -1,0 +1,57 @@
+name: GitHub release
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Release tag to create (must match v<package.json version>)'
+        required: true
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref_name }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@395ad3262231945c25e8478fd5baf05154b1d79f # v6.1.0
+        with:
+          node-version: '22.22.2'
+          cache: npm
+      - run: npm ci
+      - name: Verify release tag matches package version
+        env:
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: npm run release:preflight
+      - run: npm run lint
+      - run: npm run codegen:check
+      - run: npm test
+      - name: Build and validate the package
+        run: npm run validate:package
+      - name: Pack the npm tarball for the release
+        run: npm run pack:dist
+      - name: Generate checksums
+        run: sha256sum ./*.tgz > ./SHA256SUMS
+      - name: Create GitHub release with npm tarball asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          if gh release view "$RELEASE_TAG" >/dev/null 2>&1; then
+            echo "Release '$RELEASE_TAG' already exists." >&2
+            exit 1
+          fi
+
+          gh release create "$RELEASE_TAG" ./*.tgz ./SHA256SUMS \
+            --title "$RELEASE_TAG" \
+            --generate-notes \
+            --verify-tag

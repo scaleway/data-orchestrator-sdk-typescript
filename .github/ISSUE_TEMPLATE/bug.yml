@@ -56,7 +56,7 @@ body:
     id: sdk-version
     attributes:
       label: 'SDK version'
-      description: 'The version of `@openworkflowspec/sdk` you are using.'
+      description: 'The version of `@scaleway/data-orchestrator-sdk-typescript` you are using.'
       placeholder: 'e.g. 1.0.3-alpha7'
     validations:
       required: true

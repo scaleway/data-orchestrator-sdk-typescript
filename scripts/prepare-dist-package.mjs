@@ -44,3 +44,4 @@ const distPackageJson = {
 writeFileSync(path.resolve(distDir, 'package.json'), `${JSON.stringify(distPackageJson, null, 2)}\n`);
 cpSync(path.resolve(repoRoot, 'README.md'), path.resolve(distDir, 'README.md'));
 cpSync(path.resolve(repoRoot, 'LICENSE'), path.resolve(distDir, 'LICENSE'));
+cpSync(path.resolve(repoRoot, 'NOTICE'), path.resolve(distDir, 'NOTICE'));

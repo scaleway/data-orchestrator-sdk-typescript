@@ -15,12 +15,16 @@ import { execSync } from 'node:child_process';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const repoRoot = path.resolve(__dirname, '..');
+const packageName = JSON.parse(readFileSync(path.resolve(repoRoot, 'package.json'), 'utf8')).name;
 const tempDir = path.resolve(repoRoot, '.pack-validation');
 const packageExtractDir = path.resolve(tempDir, 'extracted');
 const extractedPackageDir = path.resolve(packageExtractDir, 'package');
 const consumerDir = path.resolve(tempDir, 'consumer');
 const consumerNodeModulesDir = path.resolve(consumerDir, 'node_modules');
-const consumerPackageDir = path.resolve(consumerNodeModulesDir, '@openworkflowspec', 'sdk');
+const consumerPackageDir = path.resolve(
+  consumerNodeModulesDir,
+  ...(packageName.startsWith('@') ? packageName.split('/') : [packageName]),
+);
 
 /**
  * Reads a fixed-width string field from a tar header and trims trailing null
@@ -213,7 +217,7 @@ try {
 
   writeFileSync(
     path.resolve(consumerDir, 'smoke-test.cjs'),
-    `const sdk = require('@openworkflowspec/sdk');
+    `const sdk = require('${packageName}');
 if (typeof sdk.Classes?.Workflow !== 'function') {
   throw new Error('Expected Classes.Workflow to be available from the CommonJS entrypoint.');
 }
@@ -225,7 +229,7 @@ if (typeof sdk.workflowBuilder !== 'function') {
 
   writeFileSync(
     path.resolve(consumerDir, 'smoke-test.mjs'),
-    `import { Classes, workflowBuilder } from '@openworkflowspec/sdk';
+    `import { Classes, workflowBuilder } from '${packageName}';
 if (typeof Classes?.Workflow !== 'function') {
   throw new Error('Expected Classes.Workflow to be available from the ESM entrypoint.');
 }
@@ -237,7 +241,7 @@ if (typeof workflowBuilder !== 'function') {
 
   writeFileSync(
     path.resolve(consumerDir, 'smoke-types.ts'),
-    `import { Classes, type Specification, workflowBuilder } from '@openworkflowspec/sdk';
+    `import { Classes, type Specification, workflowBuilder } from '${packageName}';
 
 const workflow: Specification.Workflow = {
   document: {

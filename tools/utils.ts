@@ -98,12 +98,21 @@ export const buildersDir = path.resolve(process.cwd(), 'src/lib/generated/builde
 const argv = yargs(process.argv.slice(2))
   .options({
     url: { type: 'string' },
+    schema: { type: 'string' },
   })
   .parseSync();
-/** The URL to download the schema from */
+/** The URL to download the upstream schema from */
 export const yamlSchemaUrl: URL = new URL(
   argv.url || `https://open-workflow-specification.org/schemas/${schemaVersion}/workflow.yaml`,
 );
 export const jsonSchemaUrl: URL = new URL(
   argv.url || `https://open-workflow-specification.org/schemas/${schemaVersion}/workflow.json`,
 );
+/** The schema file vendored in the repository, used when no `--url`/`--schema` is provided */
+export const vendoredSchemaFile = path.resolve(process.cwd(), 'schema/workflow.yaml');
+/** An explicit local schema file provided with `--schema` */
+export const localSchemaArg: string | undefined = argv.schema
+  ? path.resolve(process.cwd(), argv.schema as string)
+  : undefined;
+/** Whether the upstream schema should be downloaded instead of using a local file */
+export const useRemoteSchema: boolean = Boolean(argv.url);
