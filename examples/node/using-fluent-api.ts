@@ -18,7 +18,7 @@ import {
   setTaskBuilder,
   taskListBuilder,
   workflowBuilder,
-} from /*'@openworkflowspec/sdk';*/ '../../dist';
+} from /*'@scaleway/data-orchestrator-sdk-typescript';*/ '../../dist';
 
 try {
   const workflow = workflowBuilder()

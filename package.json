@@ -1,9 +1,9 @@
 {
-  "name": "@openworkflowspec/sdk",
-  "version": "1.1.0-alpha2",
+  "name": "@scaleway/data-orchestrator-sdk-typescript",
+  "version": "0.1.0",
   "schemaVersion": "1.0.3",
   "supportedDslVersions": ">=1.0.0-0 <=1.1.0",
-  "description": "Typescript SDK for Open Workflow Specification",
+  "description": "Scaleway Data Orchestrator TypeScript SDK, based on the Open Workflow Specification",
   "type": "commonjs",
   "main": "./index.cjs",
   "module": "./index.mjs",
@@ -34,6 +34,7 @@
     "*.map",
     "README.md",
     "LICENSE",
+    "NOTICE",
     "package.json"
   ],
   "sideEffects": false,
@@ -106,17 +107,17 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/open-workflow-specification/sdk-typescript.git"
+    "url": "git+https://github.com/scaleway/data-orchestrator-sdk-typescript.git"
   },
   "author": {
-    "name": "Open Workflow Specification Contributors",
-    "url": "https://open-workflow-specification.org"
+    "name": "Scaleway",
+    "url": "https://www.scaleway.com"
   },
   "license": "Apache-2.0",
   "bugs": {
-    "url": "https://github.com/open-workflow-specification/sdk-typescript/issues"
+    "url": "https://github.com/scaleway/data-orchestrator-sdk-typescript/issues"
   },
-  "homepage": "https://open-workflow-specification.org",
+  "homepage": "https://github.com/scaleway/data-orchestrator-sdk-typescript#readme",
   "engines": {
     "node": ">=22.0.0",
     "npm": ">=10.0.0"

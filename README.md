@@ -1,8 +1,7 @@
-![Node CI](https://github.com/open-workflow-specification/sdk-typescript/workflows/Node%20CI/badge.svg) [![Gitpod ready-to-code](https://img.shields.io/badge/Gitpod-ready--to--code-blue?logo=gitpod)](https://gitpod.io/#https://github.com/open-workflow-specification/sdk-typescript)
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fopen-workflow-specification%2Fsdk-typescript.svg?type=shield)](https://app.fossa.com/projects/git%2Bgithub.com%2Fopen-workflow-specification%2Fsdk-typescript?ref=badge_shield)
+![Node CI](https://github.com/scaleway/data-orchestrator-sdk-typescript/actions/workflows/node-ci.yml/badge.svg) ![GitHub release](https://github.com/scaleway/data-orchestrator-sdk-typescript/actions/workflows/release.yml/badge.svg)
 
-- [Open Workflow Specification - TypeScript SDK](#open-workflow-specification---typescript-sdk)
-  - [Status](#status)
+- [Scaleway Data Orchestrator - TypeScript SDK](#scaleway-data-orchestrator---typescript-sdk)
+  - [Status and compatibility](#status-and-compatibility)
   - [SDK Structure](#sdk-structure)
     - [Types and Interfaces](#types-and-interfaces)
     - [Classes](#classes)
@@ -21,42 +20,31 @@
       - [Generate a directed graph](#generate-a-directed-graph)
       - [Generate a MermaidJS flowchart](#generate-a-mermaidjs-flowchart)
     - [Building Locally](#building-locally)
+    - [Releasing](#releasing)
 
-# Open Workflow Specification - TypeScript SDK
+# Scaleway Data Orchestrator - TypeScript SDK
 
-This SDK provides a TypeScript API for working with the [Open Workflow Specification](https://github.com/open-workflow-specification/specification).
+This SDK provides a TypeScript API for working with workflow definitions consumed by Scaleway Data Orchestrator. It is a fork of the [Open Workflow Specification TypeScript SDK](https://github.com/open-workflow-specification/sdk-typescript) and vendors the Scaleway Data Orchestrator schema, which extends the upstream DSL with Scaleway-specific tasks.
 
 With this SDK, you can:
 
 - Parse workflow definitions in JSON and YAML formats
 - Programmatically build workflow definitions
 - Validate workflow definitions
+- Use generated types, classes and builders for the Scaleway extensions (serverless jobs, functions and containers, Object Storage, generative APIs, ...)
 - Consume the SDK from Node.js runtimes and modern browsers through CommonJS, native ESM, and a standalone UMD bundle
 
-## Status
+## Status and compatibility
 
-The npm [`@openworkflowspec/sdk`](https://www.npmjs.com/package/@openworkflowspec/sdk) package versioning aligns with the versioning of the [specification](https://github.com/open-workflow-specification/specification):
+This package is distributed **only through GitHub Releases**. It is not published to the public npm registry. Each release attaches the npm tarball and a `SHA256SUMS` file to the corresponding GitHub release.
 
-|                              Latest Releases                              |                      Conformance to Spec Version                       |
-| :-----------------------------------------------------------------------: | :--------------------------------------------------------------------: |
-| [v1.1.\*](https://github.com/open-workflow-specification/sdk-typescript/releases/) | [v1.1.\*](https://github.com/open-workflow-specification/specification/tree/v1.1.0) |
-| [v1.0.\*](https://github.com/open-workflow-specification/sdk-typescript/releases/) |     [v1.0.\*](https://github.com/open-workflow-specification/specification)      |
-| [v0.8.4](https://github.com/open-workflow-specification/sdk-typescript/releases/)  | [v0.8](https://github.com/open-workflow-specification/specification/tree/0.8.x) |
+| SDK version | Vendored schema | Supported DSL versions |
+| :---------: | :-------------: | :--------------------: |
+|    0.1.x    |      1.0.3      | `>=1.0.0-0 <=1.1.0`    |
 
-Upgrading from `1.0.x`? See the [migration guide](./MIGRATION.md).
+SDK versions are independent from the upstream Open Workflow Specification SDK versions. The schema vendored in [`schema/workflow.yaml`](./schema/workflow.yaml) is the source of truth for code generation; see [`schema/README.md`](./schema/README.md) for details. The upstream [migration guide](./MIGRATION.md) is preserved for reference.
 
 The repository is currently developed and validated on Node.js `22+`.
-
-> [!WARNING]
-> Previous versions of the SDK were published with a typo in the scope:
-> @severlessworkflow/sdk-typescript instead of
-> @se**r**verlessworkflow/sdk-typescript
-
-|                             Latest Releases                              |                      Conformance to Spec Version                       |
-| :----------------------------------------------------------------------: | :--------------------------------------------------------------------: |
-| [v1.0.0](https://github.com/open-workflow-specification/sdk-typescript/releases/) | [v0.6](https://github.com/open-workflow-specification/specification/tree/0.6.x) |
-| [v2.0.0](https://github.com/open-workflow-specification/sdk-typescript/releases/) | [v0.7](https://github.com/open-workflow-specification/specification/tree/0.7.x) |
-| [v3.0.0](https://github.com/open-workflow-specification/sdk-typescript/releases/) | [v0.8](https://github.com/open-workflow-specification/specification/tree/0.8.x) |
 
 ## SDK Structure
 
@@ -100,9 +88,23 @@ The SDK also ships tools to build directed graph and MermaidJS flowcharts from a
 
 ### Installation
 
+Releases are not published to npm. Install the tarball attached to a GitHub release, pinned to an exact version:
+
 ```sh
-npm install @openworkflowspec/sdk
+npm install https://github.com/scaleway/data-orchestrator-sdk-typescript/releases/download/v0.1.0/scaleway-data-orchestrator-sdk-typescript-0.1.0.tgz
 ```
+
+The same URL can be used as a dependency value in `package.json`:
+
+```json
+{
+  "dependencies": {
+    "@scaleway/data-orchestrator-sdk-typescript": "https://github.com/scaleway/data-orchestrator-sdk-typescript/releases/download/v0.1.0/scaleway-data-orchestrator-sdk-typescript-0.1.0.tgz"
+  }
+}
+```
+
+Each release also ships a `SHA256SUMS` asset so the tarball integrity can be verified. Git dependencies are not supported: the package is built from source during the release workflow and the compiled artifacts are only distributed through the release tarball.
 
 ### Usage
 
@@ -111,7 +113,7 @@ npm install @openworkflowspec/sdk
 You can deserialize a YAML or JSON representation of the workflow using the static method `Classes.Workflow.deserialize`:
 
 ```typescript
-import { Classes } from '@openworkflowspec/sdk';
+import { Classes } from '@scaleway/data-orchestrator-sdk-typescript';
 
 // const text = await readFile('/some/path/my-workflow-definition.yaml', { encoding: 'utf8' });
 // const text = await fetch('https://myserver.com/my-workflow-definition.json');
@@ -143,7 +145,7 @@ const draft = Classes.Workflow.deserialize(text, { validate: false });
 You can type-cast an object to match the structure of a workflow definition:
 
 ```typescript
-import { Classes, Specification, validate } from '@openworkflowspec/sdk';
+import { Classes, Specification, validate } from '@scaleway/data-orchestrator-sdk-typescript';
 
 // Simply cast an object:
 const workflow = {
@@ -179,7 +181,7 @@ try {
 You can create a workflow definition by calling a constructor:
 
 ```typescript
-import { Classes, validate } from '@openworkflowspec/sdk';
+import { Classes, validate } from '@scaleway/data-orchestrator-sdk-typescript';
 
 // Simply use the constructor
 const workflow = new Classes.Workflow({
@@ -224,7 +226,7 @@ try {
 You can use the fluent API to build a validated and normalized workflow definition:
 
 ```typescript
-import { documentBuilder, setTaskBuilder, taskListBuilder, workflowBuilder } from '@openworkflowspec/sdk';
+import { documentBuilder, setTaskBuilder, taskListBuilder, workflowBuilder } from '@scaleway/data-orchestrator-sdk-typescript';
 
 const workflow = workflowBuilder(/*workflowObject*/)
   .document(documentBuilder().dsl('1.1.0').name('test').version('1.0.0').namespace('default').build())
@@ -250,7 +252,7 @@ const workflow = workflowBuilder(/*workflowObject*/)
 You can serialize a workflow definition either by using its `serialize` method if it's an instance or the static method with the same name:
 
 ```typescript
-import { Classes } from '@openworkflowspec/sdk';
+import { Classes } from '@scaleway/data-orchestrator-sdk-typescript';
 
 // const workflow = <Your preferred method>;
 if (workflow instanceof Classes.Workflow) {
@@ -263,8 +265,8 @@ if (workflow instanceof Classes.Workflow) {
 Both accept a `SerializationOptions` payload, mirroring the `build({ validate, normalize })` options above:
 
 ```typescript
-import { Classes } from '@openworkflowspec/sdk';
-import type { SerializationOptions } from '@openworkflowspec/sdk';
+import { Classes } from '@scaleway/data-orchestrator-sdk-typescript';
+import type { SerializationOptions } from '@scaleway/data-orchestrator-sdk-typescript';
 
 const options: SerializationOptions = {
   format: 'yaml', // default 'yaml'
@@ -297,7 +299,7 @@ const draft = workflow.serialize({ validate: false, yaml: { lineWidth: -1 } });
 Validation can be achieved in two ways: via the `validate` function or the instance `validate` method:
 
 ```typescript
-import { Classes, validate } from '@openworkflowspec/sdk';
+import { Classes, validate } from '@scaleway/data-orchestrator-sdk-typescript';
 
 const workflow = /* <Your preferred method> */;
 try {
@@ -321,7 +323,7 @@ A [directed graph](https://en.wikipedia.org/wiki/Directed_graph) of a workflow c
 - Static `Classes.Workflow.toGraph(workflow)`
 
 ```typescript
-import { buildGraph } from '@openworkflowspec/sdk';
+import { buildGraph } from '@scaleway/data-orchestrator-sdk-typescript';
 
 const workflow = {
   document: {
@@ -358,7 +360,7 @@ const graph = buildGraph(workflow);
 If you need a flattened graph, with all nested subgraph nodes and edges hoisted into a single collection, use `buildFlatGraph` instead. Pass `true` as the second argument to also strip the entry/exit port nodes:
 
 ```typescript
-import { buildFlatGraph } from '@openworkflowspec/sdk';
+import { buildFlatGraph } from '@scaleway/data-orchestrator-sdk-typescript';
 
 const flatGraph = buildFlatGraph(workflow);
 // const flatGraphWithoutPorts = buildFlatGraph(workflow, true);
@@ -375,7 +377,7 @@ Each task node also exposes its exact indexed RFC 6901 pointer through `taskRefe
 correlate a graph with runtime task references or validation pointers from the same workflow revision:
 
 ```typescript
-import { getNodeAtPointer, getNodeByTaskReference } from '@openworkflowspec/sdk';
+import { getNodeAtPointer, getNodeByTaskReference } from '@scaleway/data-orchestrator-sdk-typescript';
 
 const taskNode = getNodeByTaskReference(graph, '/do/0/step1');
 const invalidTaskNode = getNodeAtPointer(graph, '/do/0/step1/set/variable');
@@ -408,7 +410,7 @@ Generating a [MermaidJS](https://mermaid.js.org/) flowchart can be achieved in t
 - Static `Classes.Workflow.toMermaidCode(workflow)`
 
 ```typescript
-import { convertToMermaidCode, MermaidDiagram } from '@openworkflowspec/sdk';
+import { convertToMermaidCode, MermaidDiagram } from '@scaleway/data-orchestrator-sdk-typescript';
 
 const workflow = {
   document: {
@@ -467,8 +469,8 @@ You can refer to the Mermaid browser examples for a live demo. The browser sampl
 To build the project and run the full validation pipeline locally, use the following commands:
 
 ```sh
-git clone https://github.com/open-workflow-specification/sdk-typescript.git
-cd sdk-typescript
+git clone https://github.com/scaleway/data-orchestrator-sdk-typescript.git
+cd data-orchestrator-sdk-typescript
 npm install
 npm run lint
 npm run test
@@ -489,10 +491,21 @@ Generated files live under `src/lib/generated/` and are derived from the schema 
 npm run codegen
 ```
 
-To regenerate from the upstream specification instead, pass its URL: `npm run tools:1_download-schemas -- --url https://open-workflow-specification.org/schemas/1.0.3/`.
+By default, code generation uses the schema vendored in [`schema/workflow.yaml`](./schema/workflow.yaml). To regenerate from the upstream Open Workflow Specification instead, pass its URL: `npm run tools:1_download-schemas -- --url https://open-workflow-specification.org/schemas/1.0.3/`.
 
 If you're interested in contributing, the [contributing guide](/CONTRIBUTING.md) and [tooling architecture](/tools/README.md) are the best places to start.
 
+### Releasing
+
+Releases are created from tags by the GitHub Actions release workflow. To cut a release:
+
+1. Set the target version in `package.json` and run `npm install --package-lock-only` if needed.
+2. Merge the version bump.
+3. Tag the commit with `v<package.json.version>` and push the tag.
+4. The workflow runs the checks, packs and validates the npm tarball from `dist/`, then creates the GitHub release with the tarball and `SHA256SUMS` assets.
+
+See [RELEASING.md](./RELEASING.md) for the full checklist.
 
 ## License
-[![FOSSA Status](https://app.fossa.com/api/projects/git%2Bgithub.com%2Fopen-workflow-specification%2Fsdk-typescript.svg?type=large)](https://app.fossa.com/projects/git%2Bgithub.com%2Fopen-workflow-specification%2Fsdk-typescript?ref=badge_large)
+
+Licensed under the [Apache License 2.0](./LICENSE). This project is a fork of the Open Workflow Specification TypeScript SDK; see [NOTICE](./NOTICE) for attribution.

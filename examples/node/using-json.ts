@@ -1,4 +1,4 @@
-import { Classes } from /*'@openworkflowspec/sdk';*/ '../../dist';
+import { Classes } from /*'@scaleway/data-orchestrator-sdk-typescript';*/ '../../dist';
 
 const myJsonWorkflow = `
 {
